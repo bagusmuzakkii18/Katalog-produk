@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Konfirmasi Pesanan</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Kantin 88</div>
+  </header>
+
+  <main class="container confirm-container">
+    <h2>Konfirmasi Pesanan</h2>
+    <div id="orderList" class="order-list"></div>
+
+    <div class="confirm-total">
+      <div>Total</div>
+      <div id="finalTotal">Rp 0</div>
+    </div>
+
+    <div class="confirm-actions">
+      <button id="confirmBtn" class="buy-btn">KONFIRMASI</button>
+      <button id="backBtn" class="back-btn">KEMBALI</button>
+    </div>
+  </main>
+
+  <script>
+   
+    const cartJSON = sessionStorage.getItem('cart');
+    const orderListEl = document.getElementById('orderList');
+    const finalTotalEl = document.getElementById('finalTotal');
+
+    let total = 0;
+    if (cartJSON) {
+      const cart = JSON.parse(cartJSON);
+      if (cart.length === 0) {
+        orderListEl.innerHTML = '<p>Belum ada pesanan.</p>';
+      } else {
+        cart.forEach(item => {
+          const subtotal = item.harga * item.qty;
+          total += subtotal;
+
+          const row = document.createElement('div');
+          row.className = 'order-row';
+          row.innerHTML = `
+            <div class="order-left">
+              <img src="${item.gambar}" alt="${item.nama}" />
+              <div>
+                <div class="order-name">${item.nama}</div>
+                <div class="order-price">Rp ${formatNumber(item.harga)}</div>
+              </div>
+            </div>
+            <div class="order-right">
+              <div class="order-qty">x ${item.qty}</div>
+              <div class="order-sub">Rp ${formatNumber(subtotal)}</div>
+            </div>
+          `;
+          orderListEl.appendChild(row);
+        });
+      }
+      finalTotalEl.textContent = `Rp ${formatNumber(total)}`;
+    } else {
+      orderListEl.innerHTML = '<p>Belum ada pesanan.</p>';
+    }
+
+    document.getElementById('confirmBtn').addEventListener('click', () => {
+      
+      sessionStorage.removeItem('cart');
+      alert('Pesanan dikonfirmasi. Terima kasih!');
+      window.location.href = 'index.html';
+    });
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+
+    function formatNumber(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+  </script>
+</body>
+</html>
